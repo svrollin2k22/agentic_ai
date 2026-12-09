@@ -25,8 +25,8 @@ function EmptyState() {
           and dimensions.
         </li>
         <li>
-          <strong>Schematic → 3D model.</strong> Blender builds the part through the MCP for Blender add-on and
-          exports a GLB, shown here in an interactive Three.js viewer.
+          <strong>Schematic → 3D model.</strong> Blender builds the part through its MCP add-on (Blender Lab's MCP
+          extension or MCP for Blender) and exports a GLB, shown here in an interactive Three.js viewer.
         </li>
       </ol>
     </section>
