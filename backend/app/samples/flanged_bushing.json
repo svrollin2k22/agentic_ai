@@ -1,0 +1,102 @@
+{
+  "name": "Flanged bushing",
+  "description": "Cylindrical steel bushing with a mounting flange, a keyed center bore and four bolt holes on a 55 mm bolt circle.",
+  "units": "mm",
+  "material": "steel",
+  "overall": { "length": 70, "width": 70, "height": 50 },
+  "features": [
+    {
+      "id": "flange",
+      "label": "Mounting flange",
+      "operation": "add",
+      "shape": "cylinder",
+      "center": { "x": 0, "y": 0, "z": 5 },
+      "diameter": 70,
+      "height": 10,
+      "axis": "z"
+    },
+    {
+      "id": "body",
+      "label": "Bushing body",
+      "operation": "add",
+      "shape": "cylinder",
+      "center": { "x": 0, "y": 0, "z": 25 },
+      "diameter": 40,
+      "height": 50,
+      "axis": "z"
+    },
+    {
+      "id": "bore",
+      "label": "Center bore",
+      "operation": "subtract",
+      "shape": "cylinder",
+      "center": { "x": 0, "y": 0, "z": 25 },
+      "diameter": 22,
+      "height": 52,
+      "axis": "z"
+    },
+    {
+      "id": "keyway",
+      "label": "Keyway",
+      "operation": "subtract",
+      "shape": "box",
+      "center": { "x": 0, "y": 12, "z": 25 },
+      "size": { "x": 6, "y": 4, "z": 52 }
+    },
+    {
+      "id": "bolt_hole_1",
+      "label": "Bolt hole 1",
+      "operation": "subtract",
+      "shape": "cylinder",
+      "center": { "x": 27.5, "y": 0, "z": 5 },
+      "diameter": 7,
+      "height": 12,
+      "axis": "z"
+    },
+    {
+      "id": "bolt_hole_2",
+      "label": "Bolt hole 2",
+      "operation": "subtract",
+      "shape": "cylinder",
+      "center": { "x": -27.5, "y": 0, "z": 5 },
+      "diameter": 7,
+      "height": 12,
+      "axis": "z"
+    },
+    {
+      "id": "bolt_hole_3",
+      "label": "Bolt hole 3",
+      "operation": "subtract",
+      "shape": "cylinder",
+      "center": { "x": 0, "y": 27.5, "z": 5 },
+      "diameter": 7,
+      "height": 12,
+      "axis": "z"
+    },
+    {
+      "id": "bolt_hole_4",
+      "label": "Bolt hole 4",
+      "operation": "subtract",
+      "shape": "cylinder",
+      "center": { "x": 0, "y": -27.5, "z": 5 },
+      "diameter": 7,
+      "height": 12,
+      "axis": "z"
+    }
+  ],
+  "edge_finish": { "type": "chamfer", "size": 0.8 },
+  "callouts": [
+    { "label": "Overall height", "kind": "linear", "value": 50, "view": "front" },
+    { "label": "Flange thickness", "kind": "linear", "value": 10, "view": "front" },
+    { "label": "Flange diameter", "kind": "diameter", "value": 70, "view": "top" },
+    { "label": "Body diameter", "kind": "diameter", "value": 40, "view": "top" },
+    { "label": "Bore diameter", "kind": "diameter", "value": 22, "view": "top" },
+    { "label": "Keyway width", "kind": "linear", "value": 6, "view": "top" },
+    { "label": "Bolt hole diameter (4x)", "kind": "diameter", "value": 7, "view": "top" },
+    { "label": "Bolt circle diameter", "kind": "diameter", "value": 55, "view": "top" }
+  ],
+  "assumptions": [
+    "Demo schematic returned by VISION_PROVIDER=mock; the uploaded image was not analyzed."
+  ],
+  "confidence": 1.0
+}
