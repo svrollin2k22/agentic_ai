@@ -10,21 +10,29 @@ interface Props {
 
 function SetupSteps({ address }: { address: string }) {
   return (
-    <ol className="setup">
-      <li>Install and open Blender (3.0 or newer).</li>
-      <li>
-        Install the <strong>MCP for Blender</strong> add-on (<code>addon.py</code> from{" "}
-        <a href="https://github.com/ahujasid/blender-mcp" target="_blank" rel="noreferrer">
-          ahujasid/blender-mcp
-        </a>
-        ) via <em>Edit → Preferences → Add-ons → Install from Disk</em>, then enable it.
-      </li>
-      <li>
-        In the 3D Viewport press <kbd>N</kbd>, open the <em>MCP for Blender</em> tab and click{" "}
-        <strong>Connect to MCP server</strong> (the app expects it on <code>{address}</code>).
-      </li>
-      <li>Click <strong>Retry 3D build</strong>.</li>
-    </ol>
+    <>
+      <p>Enable <strong>one</strong> of these MCP add-ons in Blender (both listen on port 9876 by default):</p>
+      <ul className="setup">
+        <li>
+          <strong>Blender Lab "MCP" extension</strong> (Blender 5.1+,{" "}
+          <a href="https://www.blender.org/lab/mcp-server/" target="_blank" rel="noreferrer">
+            blender.org/lab/mcp-server
+          </a>
+          ): enable it under <em>Edit → Preferences → Add-ons</em>.
+        </li>
+        <li>
+          <strong>MCP for Blender</strong> (
+          <a href="https://github.com/ahujasid/blender-mcp" target="_blank" rel="noreferrer">
+            ahujasid/blender-mcp
+          </a>
+          ): enable it, then in the 3D Viewport press <kbd>N</kbd>, open the <em>MCP for Blender</em> tab and click{" "}
+          <strong>Connect to MCP server</strong>.
+        </li>
+      </ul>
+      <p>
+        The app expects the add-on on <code>{address}</code>. Then click <strong>Retry 3D build</strong>.
+      </p>
+    </>
   );
 }
 

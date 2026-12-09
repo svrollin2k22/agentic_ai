@@ -45,6 +45,18 @@ def test_photo_becomes_schematic_drawing_and_model(tmp_path, fake_blender):
     assert "Flanged bushing" in fake_blender.commands[1]["params"]["code"]
 
 
+def test_builds_through_the_blender_lab_extension(tmp_path, fake_blender_lab):
+    client, _ = make_client(tmp_path, fake_blender_lab.port)
+    job = run_job(client)
+
+    assert job["stages"]["blender"]["status"] == "done"
+    assert "Blender Lab MCP extension" in job["stages"]["blender"]["message"]
+    assert client.get(job["artifacts"]["model"]).content.startswith(b"glTF")
+    executed = [c for c in fake_blender_lab.commands if c.get("type") == "execute"]
+    assert len(executed) == 1 and "Flanged bushing" in executed[0]["code"]
+    assert client.get("/api/health").json()["blender"]["protocol"] == "blender-lab"
+
+
 def test_blender_down_is_reported_and_retry_builds_the_model(tmp_path, fake_blender):
     client, blender = make_client(tmp_path, closed_port())
     job = run_job(client)

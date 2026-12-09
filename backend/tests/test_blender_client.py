@@ -50,5 +50,27 @@ def test_script_errors_carry_the_traceback(fake_blender):
 def test_ping_falls_back_to_scene_info_for_older_addons(fake_blender):
     del fake_blender.handlers["ping"]
     fake_blender.handlers["get_scene_info"] = lambda p: {"status": "success", "result": {"name": "Scene"}}
-    assert client_for(fake_blender.port).ping() == {"command": "get_scene_info", "scene": "Scene"}
+    assert client_for(fake_blender.port).ping() == {
+        "protocol": "blender-mcp",
+        "command": "get_scene_info",
+        "scene": "Scene",
+    }
     assert fake_blender.command_types() == ["ping", "get_scene_info"]
+
+
+def test_detects_blender_lab_extension_and_uses_its_framing(fake_blender_lab):
+    fake_blender_lab.lab_handler = lambda code: {"status": "ok", "result": {}, "stdout": f"ran {len(code)}\n"}
+    client = client_for(fake_blender_lab.port)
+
+    assert client.ping() == {"protocol": "blender-lab", "command": "ping"}
+    assert client.execute_code("print('hi')") == "ran 11\n"
+    assert fake_blender_lab.commands[-1] == {"type": "execute", "code": "print('hi')", "strict_json": True}
+
+
+def test_blender_lab_tracebacks_are_summarized(fake_blender_lab):
+    traceback = 'Traceback (most recent call last):\n  File "<string>", line 1\nRuntimeError: boom\n'
+    fake_blender_lab.lab_handler = lambda code: {"status": "error", "message": traceback}
+    with pytest.raises(BlenderCommandError) as info:
+        client_for(fake_blender_lab.port).execute_code("raise RuntimeError('boom')")
+    assert str(info.value) == "Blender script failed - RuntimeError: boom"
+    assert info.value.detail.startswith("Traceback")

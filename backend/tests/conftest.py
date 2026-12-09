@@ -26,9 +26,14 @@ def closed_port() -> int:
 
 
 class FakeBlenderServer:
-    """Speaks the blender-mcp add-on protocol on an ephemeral localhost port."""
+    """Speaks an add-on protocol on an ephemeral localhost port.
 
-    def __init__(self):
+    protocol="blender-mcp": MCP for Blender (unframed JSON, {"type", "params"} commands).
+    protocol="blender-lab": Blender Lab MCP extension (NUL-framed {"type": "execute", "code"}).
+    """
+
+    def __init__(self, protocol: str = "blender-mcp"):
+        self.protocol = protocol
         self.sock = socket.socket()
         self.sock.bind(("127.0.0.1", 0))
         self.sock.listen()
@@ -42,6 +47,7 @@ class FakeBlenderServer:
                 "result": {"executed": True, "result": fake_build_output()},
             },
         }
+        self.lab_handler = lambda code: {"status": "ok", "result": {}, "stdout": fake_build_output()}
         self.silent = False  # accept connections but never answer (a stalled add-on)
         self.chunk_size: int | None = None
         self._stop = threading.Event()
@@ -69,6 +75,11 @@ class FakeBlenderServer:
                 if not chunk:
                     return
                 buffer += chunk
+                if self.protocol == "blender-lab":
+                    if b"\0" not in buffer:
+                        continue
+                    command = json.loads(buffer[: buffer.index(b"\0")])
+                    break
                 try:
                     command = json.loads(buffer)
                     break
@@ -77,6 +88,13 @@ class FakeBlenderServer:
             self.commands.append(command)
             if self.silent:
                 self._stop.wait(10)
+                return
+            if self.protocol == "blender-lab":
+                if command.get("type") != "execute":
+                    reply = {"status": "error", "message": f"Unknown request type: {command.get('type')!r}"}
+                else:
+                    reply = self.lab_handler(command["code"])
+                conn.sendall(json.dumps(reply).encode() + b"\0")
                 return
             handler = self.handlers.get(command["type"])
             reply = (
@@ -103,6 +121,16 @@ class FakeBlenderServer:
 @pytest.fixture
 def fake_blender():
     server = FakeBlenderServer()
+    yield server
+    server.close()
+
+
+@pytest.fixture
+def fake_blender_lab(monkeypatch):
+    from app import blender_client
+
+    monkeypatch.setattr(blender_client, "_PROBE_SECONDS", 0.2)  # keep protocol detection quick
+    server = FakeBlenderServer(protocol="blender-lab")
     yield server
     server.close()
 

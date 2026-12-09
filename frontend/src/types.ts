@@ -71,6 +71,12 @@ export interface Job {
 
 export interface Health {
   vision: { provider: string | null; configured: boolean; message: string };
-  blender: { address: string; reachable: boolean; busy: boolean; message: string };
+  blender: {
+    address: string;
+    protocol: "blender-lab" | "blender-mcp" | null;
+    reachable: boolean;
+    busy: boolean;
+    message: string;
+  };
   max_upload_mb: number;
 }

@@ -11,6 +11,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BACKEND_DIR.parent
 
 VISION_PROVIDERS = ("auto", "openai", "azure", "mock")
+BLENDER_PROTOCOLS = ("auto", "blender-lab", "blender-mcp")
 
 
 def load_dotenv_files() -> None:
@@ -54,6 +55,7 @@ class Settings:
     vision_timeout: float = 120.0
     blender_host: str = "127.0.0.1"
     blender_port: int = 9876
+    blender_protocol: str = "auto"
     blender_connect_timeout: float = 3.0
     blender_timeout: float = 180.0
     data_dir: Path = BACKEND_DIR / "data"
@@ -75,6 +77,11 @@ class Settings:
             port = int(port_raw)
         except ValueError as exc:
             raise ValueError(f"BLENDER_MCP_PORT must be an integer, got {port_raw!r}") from exc
+        protocol = (_clean(env.get("BLENDER_MCP_PROTOCOL")) or "auto").lower()
+        if protocol not in BLENDER_PROTOCOLS:
+            raise ValueError(
+                f"BLENDER_MCP_PROTOCOL must be one of {', '.join(BLENDER_PROTOCOLS)}; got {protocol!r}"
+            )
         data_dir = _clean(env.get("DATA_DIR"))
         frontend_dist = _clean(env.get("FRONTEND_DIST"))
         return cls(
@@ -90,6 +97,7 @@ class Settings:
             vision_timeout=_float(env, "VISION_TIMEOUT_SECONDS", cls.vision_timeout),
             blender_host=_clean(env.get("BLENDER_MCP_HOST")) or cls.blender_host,
             blender_port=port,
+            blender_protocol=protocol,
             blender_connect_timeout=_float(
                 env, "BLENDER_CONNECT_TIMEOUT_SECONDS", cls.blender_connect_timeout
             ),

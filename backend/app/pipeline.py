@@ -22,17 +22,18 @@ PREFLIGHT_TIMEOUT_SECONDS = 15.0
 
 def blender_setup_hint(address: str) -> str:
     return (
-        "Start Blender, enable the 'MCP for Blender' add-on, then in the 3D Viewport press N, "
-        f"open the 'MCP for Blender' tab and click 'Connect to MCP server' (listening on {address}). "
-        "Then click 'Retry 3D build'."
+        f"Start Blender with an MCP add-on listening on {address}: either Blender Lab's 'MCP' extension "
+        "(Blender 5.1+; enable it under Edit > Preferences > Add-ons) or the 'MCP for Blender' add-on "
+        "(3D Viewport > N > 'MCP for Blender' tab > 'Connect to MCP server'). Both default to port 9876, "
+        "so enable only one of them. Then click 'Retry 3D build'."
     )
 
 
 def blender_stalled_hint(address: str) -> str:
     return (
-        f"Blender accepted the connection at {address} but is not processing commands. Close any "
-        "open dialog in Blender, or click 'Disconnect' then 'Connect to MCP server' in the "
-        "'MCP for Blender' sidebar tab, then click 'Retry 3D build'."
+        f"Blender accepted the connection at {address} but is not processing commands. Close any open "
+        "dialog in Blender. If two MCP add-ons are enabled, they compete for port 9876: keep only one "
+        "and restart Blender. Then click 'Retry 3D build'."
     )
 
 
@@ -137,6 +138,10 @@ class Pipeline:
         self.store.update(job_id, blender_stats=stats)
         version = stats.get("blender_version")
         built_with = f"Blender {version}" if version else "Blender"
+        via = f" via the {self.blender.protocol_label}" if self.blender.protocol_label else ""
         self.store.set_stage(
-            job_id, "blender", "done", f"Model built with {built_with} and exported as GLB ({len(glb):,} bytes)."
+            job_id,
+            "blender",
+            "done",
+            f"Model built with {built_with}{via} and exported as GLB ({len(glb):,} bytes).",
         )

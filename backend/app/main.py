@@ -13,7 +13,7 @@ from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from .blender_client import BlenderError, BlenderMCPClient, BlenderTimeoutError
+from .blender_client import PROTOCOL_LABELS, BlenderError, BlenderMCPClient, BlenderTimeoutError
 from .config import Settings
 from .jobs import JobStore, sniff_image_type
 from .pipeline import Pipeline, blender_setup_hint
@@ -49,6 +49,7 @@ def create_app(
         settings.blender_port,
         connect_timeout=settings.blender_connect_timeout,
         timeout=settings.blender_timeout,
+        protocol=settings.blender_protocol,
     )
     pipeline = Pipeline(store, vision_factory or (lambda: build_vision_provider(settings)), blender)
     max_upload = int(settings.max_upload_mb * 1024 * 1024)
@@ -66,9 +67,14 @@ def create_app(
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
+        protocol = None
         try:
-            blender.ping()
-            blender_state = {"reachable": True, "busy": False, "message": f"Connected to Blender at {blender.address}."}
+            protocol = blender.ping()["protocol"]
+            blender_state = {
+                "reachable": True,
+                "busy": False,
+                "message": f"Connected to the {PROTOCOL_LABELS[protocol]} in Blender at {blender.address}.",
+            }
         except BlenderTimeoutError:
             blender_state = {
                 "reachable": True,
@@ -86,7 +92,7 @@ def create_app(
             }
         return {
             "vision": vision_status(settings),
-            "blender": {"address": blender.address, **blender_state},
+            "blender": {"address": blender.address, "protocol": protocol, **blender_state},
             "max_upload_mb": settings.max_upload_mb,
         }
 
